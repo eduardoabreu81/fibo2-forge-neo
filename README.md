@@ -41,6 +41,8 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 - **Auto, on by default** - pictures above 1 MP keep the framing of 1 MP: the square root of 1 MP over the picture's area, never below 0.8 (0.8 from about 1.56 MP up), set from each pass's size, Hires fix included; turn it off to use the slider (0.7 to 1)
 - **Settings moved** - every FIBO 2 setting is now under **Settings → Extensions → FIBO 2**; saved values carry over
 
+This version brings together the three steps of [PR #5](https://github.com/eduardoabreu81/fibo2-forge-neo/pull/5), whose commits are labeled 0.3.0, 0.3.1 and 0.3.2: they were released together as 0.3.0.
+
 ### v0.2.0 - Fused Kernels
 
 - **Faster steps** - the DiT runs on comfy-kitchen's fused kernels, as ComfyUI does for FIBO 2.0: norms, RoPE and gated residuals in single passes, and SwiGLU folded into the INT8 GEMM - see [Fused Kernels](#-fused-kernels)
