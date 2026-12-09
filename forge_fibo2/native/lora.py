@@ -1,20 +1,43 @@
 # FIBO 2 support for Forge Neo
 # FIBO 2 LoRAs on Forge's own LoRA path. The DiT keeps ComfyUI's module names, so Forge's generic key map already
 # matches "diffusion_model.<layer>" (the Comfy-Org turbo LoRA's format, norms' diffs included) and
-# "lora_unet_<layer>"; this adds the "transformer." prefix and bare layer names other trainers write, and, for the
-# Comfy-Org files, which fuse w1 and w3 into one w13, sends w1 / w3 LoRAs to their half of it.
+# "lora_unet_<layer>"; this adds the "transformer." prefix and bare layer names other trainers write, and, since the
+# Comfy-Org files fuse what diffusers keeps apart, sends diffusers / PEFT LoRAs to their slice of the fused weight:
+# w1 / w3 to w13, to_q / to_k / to_v to the self-attention's qkv, to_k / to_v to to_kv, and to_out.0 to the out
+# projection.
 #
 # The hook wraps model_lora_keys_unet where sd_forge_lora (Forge's built-in LoRA extension) and backend.patcher.lora
 # hold it, and only adds keys for a FIBO 2 DiT; everything else gets Forge's map untouched.
 
 import sys
 
-HALVES = ("w1", "w3")
+# fused weight -> the split modules diffusers / PEFT trainers name, in the order the rows are stacked
+FUSED = {
+    "w13": ("w1", "w3"),
+    "qkv": ("to_q", "to_k", "to_v"),
+    "to_kv": ("to_k", "to_v"),
+}
+# diffusers' name for an attention's out projection (a ModuleList, hence the ".0")
+OUT_PROJECTIONS = ("out", "to_out")
 _hooked = False
 
 
+def _split_targets(layer, key, state_dict) -> list:
+    """The diffusers names that reach layer: the slices of a fused weight, or to_out.0 for an out projection."""
+    if not key.endswith(".weight"):
+        return []
+    base, _, leaf = layer.rpartition(".")
+    if leaf in FUSED:
+        names = FUSED[leaf]
+        size = state_dict[key].shape[0] // len(names)
+        return [(f"{base}.{name}", (key, (0, i * size, size))) for i, name in enumerate(names)]
+    if leaf in OUT_PROJECTIONS and base.endswith("attention"):
+        return [(f"{base}.to_out.0", key)]
+    return []
+
+
 def fibo2_lora_keys(state_dict) -> dict:
-    """LoRA key -> model key, or (model key, (dim, offset, size)) for a half of a fused w13 weight."""
+    """LoRA key -> model key, or (model key, (dim, offset, size)) for a slice of a fused weight (w13, qkv, to_kv)."""
     key_map = {}
     for key in state_dict:
         if not key.startswith("diffusion_model."):
@@ -22,11 +45,7 @@ def fibo2_lora_keys(state_dict) -> dict:
         layer = key[len("diffusion_model."):]
         if layer.endswith(".weight"):
             layer = layer[: -len(".weight")]
-        targets = [(layer, key)]
-        if layer.endswith(".w13") and key.endswith(".weight"):
-            half = state_dict[key].shape[0] // 2
-            base = layer[: -len(".w13")]
-            targets += [(f"{base}.{name}", (key, (0, i * half, half))) for i, name in enumerate(HALVES)]
+        targets = [(layer, key)] + _split_targets(layer, key, state_dict)
         for name, to in targets:
             for alias in (f"transformer.{name}", name, f"lycoris_{name.replace('.', '_')}"):
                 key_map.setdefault(alias, to)

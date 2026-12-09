@@ -1,5 +1,5 @@
 """Detection, file checks and LoRA keys on the real files' tensor shapes (tests/fixtures, read from the headers of
-Comfy-Org/Fibo-2.0's safetensors)."""
+Comfy-Org/Fibo-2.0's safetensors, and of ming0531/ForceEdit's diffusers / PEFT LoRA)."""
 
 import json
 from pathlib import Path
@@ -100,3 +100,29 @@ def test_lora_aliases_and_w13_halves():
     assert keys["transformer.layers.3.feed_forward.w3"] == (w13, (0, 9728, 9728))
     assert keys["perceiver.layers.0.ffn.w3"] == ("diffusion_model.perceiver.layers.0.ffn.w13.weight", (0, 9728, 9728))
     assert keys["transformer.perceiver.latent_queries"] == "diffusion_model.perceiver.latent_queries"
+
+
+def test_diffusers_split_attention_lora_reaches_fused_weights():
+    # ForceEdit's PEFT LoRA trains to_q / to_k / to_v / to_out.0 of every attention; ours fuse them (issue #6)
+    state = model_state()
+    keys = lora.fibo2_lora_keys(state)
+    lora_keys = header("forceedit_fibo_20_edit_turbo")
+    modules = {k[: -len(".lora_B.weight")]: v["shape"][0] for k, v in lora_keys.items() if k.endswith(".lora_B.weight")}
+    assert len(modules) == 220
+    for module, rows in modules.items():
+        to = keys[module]
+        weight, (dim, offset, size) = to if isinstance(to, tuple) else (to, (0, 0, state[to].shape[0]))
+        assert dim == 0 and size == rows, module
+        assert offset + size <= state[weight].shape[0], module
+
+    qkv = "diffusion_model.layers.3.attention.qkv.weight"
+    assert keys["transformer.layers.3.attention.to_q"] == (qkv, (0, 0, 3584))
+    assert keys["transformer.layers.3.attention.to_k"] == (qkv, (0, 3584, 3584))
+    assert keys["transformer.layers.3.attention.to_v"] == (qkv, (0, 7168, 3584))
+    assert keys["transformer.layers.3.attention.to_out.0"] == "diffusion_model.layers.3.attention.out.weight"
+    to_kv = "diffusion_model.layers.6.cross_attention.to_kv.weight"
+    assert keys["transformer.layers.6.cross_attention.to_q"] == "diffusion_model.layers.6.cross_attention.to_q.weight"
+    assert keys["transformer.layers.6.cross_attention.to_k"] == (to_kv, (0, 0, 3584))
+    assert keys["transformer.layers.6.cross_attention.to_v"] == (to_kv, (0, 3584, 3584))
+    assert (keys["transformer.perceiver.layers.1.self_attention.to_out.0"]
+            == "diffusion_model.perceiver.layers.1.self_attention.to_out.weight")

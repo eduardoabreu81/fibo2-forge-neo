@@ -131,6 +131,11 @@ This version brings together the three steps of [PR #5](https://github.com/eduar
 - Set **Steps** to 4 and **CFG** to 1, as for Edit Turbo
 - With the same seed, Dev with the LoRA gives nearly the same picture as Edit Turbo
 
+### 🧩 Other LoRAs
+
+- LoRAs made with diffusers / PEFT trainers load too, including those that train the attention layers under their diffusers names (`to_q`, `to_k`, `to_v`, `to_out.0`) - for example [ForceEdit](https://huggingface.co/ming0531/ForceEdit) for Edit Turbo, which keeps more of the original picture in an edit
+- Put them in `models/Lora` and add them to the prompt as usual, for example `<lora:forceedit_fibo_20_edit_turbo:1>`
+
 ### ⚡ Fused Kernels
 
 - The DiT block runs on [comfy-kitchen](https://github.com/Comfy-Org/comfy-kitchen)'s fused kernels, the ones ComfyUI uses for FIBO 2.0: each modulated norm is one pass, the q/k norms and RoPE are one pass, gated residuals are updated in place, and SwiGLU is folded into the INT8 GEMM that follows it
