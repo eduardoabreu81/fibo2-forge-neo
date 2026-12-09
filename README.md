@@ -8,7 +8,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.0-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.3-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -34,6 +34,10 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 ---
 
 ## 🆕 What's New
+
+### v0.3.3 - Diffusers LoRAs
+
+- **LoRAs from diffusers / PEFT trainers** - LoRAs that train the attention layers under their diffusers names (`to_q`, `to_k`, `to_v`, `to_out.0`) now load instead of being skipped with "LoRA mismatch" - for example [ForceEdit](https://huggingface.co/ming0531/ForceEdit) for Edit Turbo - see [Other LoRAs](#-other-loras) ([#6](https://github.com/eduardoabreu81/fibo2-forge-neo/issues/6), thanks to [@Marek778-ops](https://github.com/Marek778-ops) for the report)
 
 ### v0.3.0 - Large Pictures
 
