@@ -8,7 +8,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.3-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.4-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -37,6 +37,10 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 ---
 
 ## 🆕 What's New
+
+### v0.3.4 - Faster Edits on 8 GB Cards
+
+- **Edits no longer spill out of the GPU** - Forge now keeps enough memory free for an edit, counting the picture being edited as ComfyUI does. With a small quantized checkpoint on an 8 GB card the edit used to overflow into system memory: on an RTX 2070, a 1024x1024 edit with the W4A8 Edit Turbo went from 3-4 minutes to about 1 minute. Pictures come out the same, and INT8 edits and text-to-image keep their speed
 
 ### v0.3.3 - Diffusers LoRAs
 
