@@ -10,14 +10,14 @@
 import contextlib
 
 import torch
-from backend import memory_management
+from backend import attention, memory_management
 from backend.args import dynamic_args
 from backend.diffusion_engine.base import ForgeDiffusionEngine, ForgeObjects
 from backend.patcher.clip import CLIP
 from backend.patcher.unet import UnetPatcher
 from backend.patcher.vae import VAE
 
-from . import caption, lora, masking, settings
+from . import caption, lora, masking, memory, settings
 from .model import TEXT_ENCODER, Fibo2
 from .shift import dynamic_shift as shift_of
 from .text_engine import Fibo2TextEngine
@@ -60,6 +60,13 @@ class Fibo2Engine(ForgeDiffusionEngine):
 
         unet = UnetPatcher.from_model(model=huggingface_components["transformer"], diffusers_scheduler=None,
                                       k_predictor=self._get_predictor(), config=estimated_config)
+        # the memory Forge keeps free for a sampling pass, as ComfyUI sizes it: an edit's reference latents count,
+        # and a quantized checkpoint's elements at the inference dtype's size (memory.py)
+        kmodel = unet.model
+        kmodel.memory_required = memory.with_references(
+            kmodel.memory_required, lambda: dynamic_args.ref_latents,
+            lambda: memory.element_scale(dynamic_args.ops, attention.attention_function is attention.attention_basic,
+                                         memory_management.dtype_size(kmodel.computation_dtype)))
 
         self.text_engine_fibo2 = Fibo2TextEngine(text_encoder=getattr(clip.cond_stage_model, TEXT_ENCODER),
                                                  tokenizer=getattr(clip.tokenizer, TEXT_ENCODER))
