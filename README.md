@@ -17,6 +17,8 @@
 
 Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)** by Bria inside Forge Neo, using the checkpoint, preset and Generate button you already know - text-to-image from a structured JSON caption or plain text, and image editing with Edit Turbo in img2img.
 
+📖 The **[Wiki](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki)** shows every feature with real pictures, how each was made and how long it took, and what works best.
+
 > [!Important]
 > This extension requires an up-to-date **Forge Neo** (the `neo` branch). On an older version it stays disabled and tells you so in the console - Forge Neo itself keeps working as usual. If your Forge Neo learns FIBO 2.0 by itself, the extension steps aside and says so.
 
@@ -30,6 +32,7 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 - [Recommended Settings](#%EF%B8%8F-recommended-settings)
 - [Tips](#-tips)
 - [Credits](#-credits)
+- [Wiki](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki) - pictures, timings and tips
 
 ---
 
@@ -234,7 +237,7 @@ AGPL-3.0 - see [LICENSE](LICENSE)
 
 Made with ❤️ for the Stable Diffusion community
 
-**[Report Bug](https://github.com/eduardoabreu81/fibo2-forge-neo/issues)** • **[Request Feature](https://github.com/eduardoabreu81/fibo2-forge-neo/issues)** • **[☕ Ko-fi](https://ko-fi.com/eduardoabreu81)**
+**[Wiki](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki)** • **[Report Bug](https://github.com/eduardoabreu81/fibo2-forge-neo/issues)** • **[Request Feature](https://github.com/eduardoabreu81/fibo2-forge-neo/issues)** • **[☕ Ko-fi](https://ko-fi.com/eduardoabreu81)**
 
 <sub>More Forge Neo extensions at <a href="https://eduardoabreu81.github.io/">eduardoabreu81.github.io</a></sub>
 
