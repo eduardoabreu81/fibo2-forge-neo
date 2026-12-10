@@ -187,11 +187,13 @@ This version brings together the three steps of [PR #5](https://github.com/eduar
 
    GGUF checkpoints load too, in the same folder: [vantagewithai](https://huggingface.co/vantagewithai/Fibo-2.0-Dev-and-Edit-Turbo-ComfyUI-GGUF) (Dev and Edit Turbo) or [Abiray](https://huggingface.co/Abiray/Fibo-2.0-edit-turbo-GGUF) (Edit Turbo). Q4_K_M is about 5-6 GB instead of 8.4 GB.
 
+   **W4A8** checkpoints, 4.9 GB, also go in the same folder: [eduardoabreu81/fibo-2.0-w4a8](https://huggingface.co/eduardoabreu81/fibo-2.0-w4a8) (Edit Turbo, and Dev not tested yet). They need v0.3.4 or newer, and run at full speed on RTX 30 series cards or newer; on older cards text-to-image is as fast as INT8, but edits take about twice as long.
+
 6. Restart Forge Neo, so the new text encoder shows up in the list
 7. Pick the **fibo2** UI preset, the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
 
 > [!Note]
-> Tested with the INT8 files of Dev and Edit Turbo, Abiray's Edit Turbo Q4_K_M GGUF and vantagewithai's Dev Q4_K_M GGUF, on an RTX 2070 (8 GB), Forge Neo 2.31: text-to-image at 1024x1024 and 1424x800, text rendering with accents, edits of one picture, of two (ImageStitch) and of a painted area (Inpaint), and the turbo LoRA with Dev in INT8 and in GGUF. The BF16 files have not been tested yet. The fused kernels of v0.2.0 match the previous path in the CPU tests; their live check on a bf16-capable card is pending.
+> Tested with the INT8 files of Dev and Edit Turbo, Abiray's Edit Turbo Q4_K_M GGUF and vantagewithai's Dev Q4_K_M GGUF, on an RTX 2070 (8 GB), Forge Neo 2.31: text-to-image at 1024x1024 and 1424x800, text rendering with accents, edits of one picture, of two (ImageStitch) and of a painted area (Inpaint), and the turbo LoRA with Dev in INT8 and in GGUF. The W4A8 Edit Turbo was tested on the same card with Forge Neo 2.33.1: text-to-image, an edit and a VGL caption. The BF16 Edit Turbo and the fused kernels of v0.2.0 ran on an AMD Radeon RX 7600M XT (8 GB, ROCm); on an NVIDIA card that computes in bf16 they have not been tested yet.
 
 ---
 
