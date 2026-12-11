@@ -136,6 +136,10 @@ class Fibo2Engine(ForgeDiffusionEngine):
         self.fibo2_rope_scale = scale
         if scale != 1.0:
             print(f"[FIBO 2] RoPE scale {scale:.2f} for {width}x{height}")
+        # what a newer Forge Neo writes as Shift / Hires Shift in the infotext, as its base set_shift returns it: None
+        # without use_shift, which this engine leaves off (no Shift slider), so the infotext has no Shift, as with an
+        # older Forge Neo (a RoPE scale other than 1 goes in it: scripts/fibo2.py)
+        return mu if self.use_shift else None
 
     @torch.inference_mode()
     def get_prompt_lengths_on_ui(self, prompt: str) -> tuple[int, int]:
