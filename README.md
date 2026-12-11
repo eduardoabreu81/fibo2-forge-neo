@@ -204,7 +204,7 @@ This version brings together the three steps of [PR #5](https://github.com/eduar
 | Dev | Euler | Simple | 50 | 5 |
 | Edit Turbo | Euler | Simple | 4 | 1 |
 
-The **FIBO 2.0** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values in Forge's **Presets Editor** (on the **FIBO2** page of **Settings** on an older Forge Neo), and it keeps yours.
+The **FIBO 2.0** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values in Forge's **Preset Editor** (on the **FIBO2** page of **Settings** on an older Forge Neo), and it keeps yours.
 
 The shift follows the picture's size, as in Bria's pipeline: 1.15 at 1024x1024, more for bigger pictures, less for smaller ones - there is no Shift slider to set. FIBO 2.0 was trained at about 1 megapixel: 1024x1024, 1424x800, 800x1424... Use sides that are a multiple of 16.
 
