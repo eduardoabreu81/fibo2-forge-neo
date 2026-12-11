@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "profiles": [
+    {"preset": "fibo2", "name": "Dev", "values": {"sampler": "Euler", "scheduler": "Simple", "steps": 50, "cfg": 5.0}},
+    {"preset": "fibo2", "name": "Edit Turbo", "values": {"sampler": "Euler", "scheduler": "Simple", "steps": 4, "cfg": 1.0}}
+  ]
+}

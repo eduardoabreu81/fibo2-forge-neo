@@ -29,6 +29,14 @@ except Exception:
     traceback.print_exc()
 
 if ENABLED:
+    try:
+        from forge_fibo2.native import presets
+
+        presets.hook()  # Forge Neo's preset registry: on every load, since a UI reload clears the callbacks
+    except Exception as e:
+        print(f"[FIBO 2] could not add its UI preset: {e}")
+
+if ENABLED:
     from modules import scripts
 
     from forge_fibo2.native import caption, masking, settings
