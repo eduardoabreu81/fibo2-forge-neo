@@ -67,7 +67,7 @@ This version brings together the three steps of [PR #5](https://github.com/eduar
 - **Text that renders** - each `text_render` entry is shown to the text encoder as a picture of its words, accents included, as upstream does
 - **Editing in img2img** - Edit Turbo changes the img2img picture following your instruction; ImageStitch adds more pictures, Inpaint limits the change to a painted area
 - **Upstream's schedule** - the shift follows the picture's size, as Bria's pipeline sets it
-- **fibo2** UI preset - Dev's settings, ready to generate
+- **FIBO 2.0** UI preset - Dev's settings, ready to generate
 
 ---
 
@@ -190,7 +190,7 @@ This version brings together the three steps of [PR #5](https://github.com/eduar
    **W4A8** checkpoints, 4.9 GB, also go in the same folder: [eduardoabreu81/fibo-2.0-w4a8](https://huggingface.co/eduardoabreu81/fibo-2.0-w4a8) (Edit Turbo, and Dev not tested yet). They need v0.3.4 or newer, and run at full speed on RTX 30 series cards or newer; on older cards text-to-image is as fast as INT8, but edits take about twice as long.
 
 6. Restart Forge Neo, so the new text encoder shows up in the list
-7. Pick the **fibo2** UI preset, the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
+7. Pick the **FIBO 2.0** UI preset (**fibo2** on an older Forge Neo), the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
 
 > [!Note]
 > Tested with the INT8 files of Dev and Edit Turbo, Abiray's Edit Turbo Q4_K_M GGUF and vantagewithai's Dev Q4_K_M GGUF, on an RTX 2070 (8 GB), Forge Neo 2.31: text-to-image at 1024x1024 and 1424x800, text rendering with accents, edits of one picture, of two (ImageStitch) and of a painted area (Inpaint), and the turbo LoRA with Dev in INT8 and in GGUF. The W4A8 Edit Turbo was tested on the same card with Forge Neo 2.33.1: text-to-image, an edit and a VGL caption. The BF16 Edit Turbo and the fused kernels of v0.2.0 ran on an AMD Radeon RX 7600M XT (8 GB, ROCm); on an NVIDIA card that computes in bf16 they have not been tested yet.
@@ -204,7 +204,7 @@ This version brings together the three steps of [PR #5](https://github.com/eduar
 | Dev | Euler | Simple | 50 | 5 |
 | Edit Turbo | Euler | Simple | 4 | 1 |
 
-The **fibo2** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values on the **FIBO2** page of **Settings**, and it keeps yours.
+The **FIBO 2.0** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values in Forge's **Presets Editor** (on the **FIBO2** page of **Settings** on an older Forge Neo), and it keeps yours.
 
 The shift follows the picture's size, as in Bria's pipeline: 1.15 at 1024x1024, more for bigger pictures, less for smaller ones - there is no Shift slider to set. FIBO 2.0 was trained at about 1 megapixel: 1024x1024, 1424x800, 800x1424... Use sides that are a multiple of 16.
 
