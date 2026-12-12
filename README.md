@@ -43,36 +43,7 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 - **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones. The preset is now called **FIBO 2.0** and shows in Forge's **Preset Editor** (Settings > System), where you can change it, as the **FIBO2** page of Settings did
 - **Dev and Edit Turbo suggestions for Model Profiles** - with [Model Profiles](https://github.com/eduardoabreu81/sd-model-profiles-neo) installed, a **Dev** profile (Euler, Simple, 50 steps, CFG 5) and an **Edit Turbo** profile (Euler, Simple, 4 steps, CFG 1) are suggested
 
-### v0.3.4 - Faster Edits on 8 GB Cards
-
-- **Edits no longer spill out of the GPU** - Forge now keeps enough memory free for an edit, counting the picture being edited as ComfyUI does. With a small quantized checkpoint on an 8 GB card the edit used to overflow into system memory: on an RTX 2070, a 1024x1024 edit with the W4A8 Edit Turbo went from 3-4 minutes to about 1 minute. Pictures come out the same, and INT8 edits and text-to-image keep their speed
-
-### v0.3.3 - Diffusers LoRAs
-
-- **LoRAs from diffusers / PEFT trainers** - LoRAs that train the attention layers under their diffusers names (`to_q`, `to_k`, `to_v`, `to_out.0`) now load instead of being skipped with "LoRA mismatch" - for example [ForceEdit](https://huggingface.co/ming0531/ForceEdit) for Edit Turbo - see [Other LoRAs](#-other-loras) ([#6](https://github.com/eduardoabreu81/fibo2-forge-neo/issues/6), thanks to [@Marek778-ops](https://github.com/Marek778-ops) for the report)
-
-### v0.3.0 - Large Pictures
-
-- **[FIBO 2] RoPE scale** - ComfyUI's ScaleROPE for pictures well above 1 MP, which otherwise turn into a wider scene with smaller subjects - see [Large Pictures](#-large-pictures-rope-scale) (thanks to [@aoleg](https://github.com/aoleg))
-- **Auto, on by default** - pictures above 1 MP keep the framing of 1 MP: the square root of 1 MP over the picture's area, never below 0.8 (0.8 from about 1.56 MP up), set from each pass's size, Hires fix included; turn it off to use the slider (0.7 to 1)
-- **Settings moved** - every FIBO 2 setting is now under **Settings → Extensions → FIBO 2**; saved values carry over
-
-This version brings together the three steps of [PR #5](https://github.com/eduardoabreu81/fibo2-forge-neo/pull/5), whose commits are labeled 0.3.0, 0.3.1 and 0.3.2: they were released together as 0.3.0.
-
-### v0.2.0 - Fused Kernels
-
-- **Faster steps** - the DiT runs on comfy-kitchen's fused kernels, as ComfyUI does for FIBO 2.0: norms, RoPE and gated residuals in single passes, and SwiGLU folded into the INT8 GEMM - see [Fused Kernels](#-fused-kernels)
-- **[FIBO 2] Fused kernels** setting - off runs the previous path, for comparisons
-- **A new shape for a picture** - a portrait made landscape, for example: the picture keeps its place and the model draws the rest of the scene around it - see [Changing the Shape](#-changing-the-shape)
-
-### v0.1.0 - First Release
-
-- **FIBO 2.0 in Forge Neo** - Bria's Dev and Edit Turbo models, with their Qwen3-VL 4B text encoder, in INT8 or GGUF
-- **Structured captions** - Bria's JSON captions (VGL), cleaned as in training, or plain text; things go where the caption says
-- **Text that renders** - each `text_render` entry is shown to the text encoder as a picture of its words, accents included, as upstream does
-- **Editing in img2img** - Edit Turbo changes the img2img picture following your instruction; ImageStitch adds more pictures, Inpaint limits the change to a painted area
-- **Upstream's schedule** - the shift follows the picture's size, as Bria's pipeline sets it
-- **FIBO 2.0** UI preset - Dev's settings, ready to generate
+Full version history: [Changelog](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki/Changelog) on the wiki.
 
 ---
 
