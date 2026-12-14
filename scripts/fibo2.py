@@ -9,24 +9,59 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-ENABLED = False
+ENABLED = False  # Forge Neo: the extension's own FIBO 2 engine
+REFORGE = False  # reForge (Panchovix): reForge's own FIBO 2, with the extension's editing recipe (forge_fibo2/reforge.py)
 
 try:
-    from forge_fibo2.native import compat
+    from forge_fibo2 import reforge
 
-    _problems = compat.check()
-    if _problems:
-        compat.report(_problems)
-    elif (_native := compat.native_support()) is not None:
-        compat.report_native(_native)
+    if reforge.available():
+        _problems = reforge.check()
+        if _problems:
+            reforge.report(_problems)
+        else:
+            reforge.apply()
+            REFORGE = True
     else:
-        from forge_fibo2.native import patches
+        from forge_fibo2.native import compat
 
-        patches.apply()
-        ENABLED = True
+        _problems = compat.check()
+        if _problems:
+            compat.report(_problems)
+        elif (_native := compat.native_support()) is not None:
+            compat.report_native(_native)
+        else:
+            from forge_fibo2.native import patches
+
+            patches.apply()
+            ENABLED = True
 except Exception:
-    print("[FIBO 2] failed to enable, Forge Neo is unchanged:")
+    print("[FIBO 2] failed to enable, the WebUI is unchanged:")
     traceback.print_exc()
+
+if REFORGE:
+    from modules import scripts as _scripts
+
+    class Fibo2Reforge(_scripts.Script):
+        """reForge, no UI: tells the editing recipe which generation runs (for the result's size) and puts back the
+        { } that sd-dynamic-prompts takes out of a JSON caption, after it has run and before the prompts are encoded."""
+
+        def title(self):
+            return "FIBO 2"
+
+        def show(self, is_img2img):
+            return _scripts.AlwaysVisible
+
+        def ui(self, is_img2img):
+            return []
+
+        def process_batch(self, p, *args, **kwargs):
+            reforge.set_generation(p if reforge.is_fibo2(p) else None)
+            if reforge.is_fibo2(p):
+                reforge.repair_prompts(p)
+
+        def postprocess(self, p, processed, *args):
+            reforge.set_generation(None)
 
 if ENABLED:
     try:

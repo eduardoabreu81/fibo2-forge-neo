@@ -28,6 +28,7 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 
 - [What's New](#-whats-new)
 - [Features](#-features)
+- [reForge](#-reforge)
 - [Installation](#-installation)
 - [Recommended Settings](#%EF%B8%8F-recommended-settings)
 - [Tips](#-tips)
@@ -144,6 +145,17 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/fibo2-forge-
 - Checks your Forge Neo at startup and stays disabled if something it needs is missing
 - Tells you which file is missing under **VAE / Text Encoder** instead of failing with a generic error
 - Other models are not affected
+
+---
+
+## 🔁 reForge
+
+The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** (Panchovix, Gradio 6), which loads FIBO 2 itself on ComfyUI's code. There the extension adds only what reForge lacks, without changing any reForge file:
+
+- Structured captions, the null caption and text rendering already work there (ComfyUI's FIBO 2 tokenizer does them)
+- **Editing** - reForge's own **Reference images** field (up to three), sized as upstream sizes them, inside the edit JSON
+- **JSON captions** survive sd-dynamic-prompts
+- Not on reForge yet: masked edits, changing the shape, and the text pictures only from the middle of the generation
 
 ---
 
