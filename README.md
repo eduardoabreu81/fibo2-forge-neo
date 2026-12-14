@@ -8,7 +8,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.4.0-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.5.0-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -39,10 +39,13 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 
 ## 🆕 What's New
 
-### v0.4.0 - Forge Neo's New Presets
+### v0.5.0 - Runs On reForge
 
-- **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones. The preset is now called **FIBO 2.0** and shows in Forge's **Preset Editor** (Settings > System), where you can change it, as the **FIBO2** page of Settings did
-- **Dev and Edit Turbo suggestions for Model Profiles** - with [Model Profiles](https://github.com/eduardoabreu81/sd-model-profiles-neo) installed, a **Dev** profile (Euler, Simple, 50 steps, CFG 5) and an **Edit Turbo** profile (Euler, Simple, 4 steps, CFG 1) are suggested
+- **Runs on reForge** - the same install now also works on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Panchovix, Gradio 6), which loads FIBO 2 on ComfyUI's code; structured captions, the null caption and text rendering already work there, and the extension adds what reForge lacks without changing any reForge file
+- **Editing on reForge** - reForge's own **Reference images** field (up to three), sized as upstream sizes them, inside the edit JSON
+- **JSON captions survive sd-dynamic-prompts** on reForge
+- **Not on reForge yet** - masked edits, changing the shape, and the text pictures only from the middle of the generation
+- **Forge Neo unchanged** - everything works as in v0.4.0
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki/Changelog) on the wiki.
 
