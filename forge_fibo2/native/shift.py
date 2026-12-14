@@ -19,3 +19,18 @@ def calculate_shift(image_seq_len: int) -> float:
 def dynamic_shift(width: int, height: int) -> float:
     """mu for a width x height picture, as the reference pipeline sets it."""
     return calculate_shift((int(height) // PATCH) * (int(width) // PATCH))
+
+
+def pass_size(p, x=None):
+    """(width, height) of the sampling pass about to run, as Forge Neo passed it to set_shift until 2026-12-13: the
+    Hires fix target in the Hires fix pass, the job's size otherwise. From the latent x (one cell a 16x16 patch)
+    when p has neither; None when nothing says."""
+    if getattr(p, "is_hr_pass", False):
+        width, height = getattr(p, "hr_upscale_to_x", 0), getattr(p, "hr_upscale_to_y", 0)
+    else:
+        width, height = getattr(p, "width", 0), getattr(p, "height", 0)
+    if width and height:
+        return int(width), int(height)
+    if x is not None and getattr(x, "ndim", 0) >= 4:
+        return int(x.shape[-1]) * PATCH, int(x.shape[-2]) * PATCH
+    return None

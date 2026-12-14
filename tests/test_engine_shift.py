@@ -90,3 +90,34 @@ def test_returns_the_shift_applied_with_use_shift(engine):
     engine.use_shift = True
     assert engine.set_shift(3.0, 1424, 800) == pytest.approx(dynamic_shift(1424, 800))
     assert engine.set_shift(shift=3.0, width=1424, height=800) == applied(engine)[0]
+
+
+def test_set_size_before_the_pass(engine):
+    # a Forge Neo since 2026-12-13 calls set_shift(shift) without the size; the script hands it over just after
+    engine.set_shift(3.0)
+    engine.set_size(1424, 800)
+    assert applied(engine) == (pytest.approx(dynamic_shift(1424, 800)), rope.auto_scale(1424, 800))
+    # the next pass (Hires fix) starts from the last size until the script gives its own
+    engine.set_shift(3.0)
+    assert applied(engine)[0] == pytest.approx(dynamic_shift(1424, 800))
+    engine.set_size(2848, 1600)
+    assert applied(engine) == (pytest.approx(dynamic_shift(2848, 1600)), rope.auto_scale(2848, 1600))
+
+
+def test_set_size_twice_in_a_pass_announces_once(engine, capsys):
+    engine.set_shift(3.0)
+    engine.set_size(2048, 2048)
+    engine.set_size(2048, 2048)
+    assert capsys.readouterr().out.count("RoPE scale") == (rope.auto_scale(2048, 2048) != 1.0)
+
+
+def test_pass_size():
+    from forge_fibo2.native.shift import pass_size
+
+    job = types.SimpleNamespace(width=1024, height=768, is_hr_pass=False, hr_upscale_to_x=2048, hr_upscale_to_y=1536)
+    assert pass_size(job) == (1024, 768)
+    job.is_hr_pass = True
+    assert pass_size(job) == (2048, 1536)
+    latent = types.SimpleNamespace(ndim=4, shape=(1, 16, 48, 64))
+    assert pass_size(types.SimpleNamespace(), latent) == (1024, 768)
+    assert pass_size(types.SimpleNamespace()) is None

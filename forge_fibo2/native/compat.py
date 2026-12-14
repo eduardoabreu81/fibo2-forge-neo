@@ -39,6 +39,9 @@ def native_support() -> str | None:
     from huggingface_guess import model_list
 
     for config in model_list.models:
+        # the extension's own model, already listed when Reload UI runs the script again
+        if getattr(config, "__module__", "").startswith("forge_fibo2."):
+            continue
         if getattr(config, "unet_config", {}).get("image_model") == IMAGE_MODEL:
             return getattr(config, "__name__", str(config))
     return None
