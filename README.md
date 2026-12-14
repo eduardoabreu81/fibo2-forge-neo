@@ -7,11 +7,12 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
+[![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
+[![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
 [![Version](https://img.shields.io/badge/Version-0.5.0-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
-> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
+> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
 
 </div>
 
@@ -158,13 +159,15 @@ The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffu
 - Structured captions, the null caption and text rendering already work there (ComfyUI's FIBO 2 tokenizer does them)
 - **Editing** - reForge's own **Reference images** field (up to three), sized as upstream sizes them, inside the edit JSON
 - **JSON captions** survive sd-dynamic-prompts
-- Not on reForge yet: masked edits, changing the shape, and the text pictures only from the middle of the generation
+- **Masked edits** - put the picture in img2img **Inpaint**, paint the area, write the change and set Denoising strength to 1, as on Forge Neo: the extension makes the img2img picture the picture to edit and greys the painted area out for the model. Leave **Reference images** empty; pictures you add there come after it (`<image_2>`...), and with more than one picture nothing is greyed out, as upstream. Without a painted area img2img stays reForge's plain image-to-image
+- **Changing the shape** - in txt2img, one picture in **Reference images** with the size sliders set to other proportions (1424x800 for 16:9 from a portrait): the picture keeps its place in the middle and the model draws the sides. In img2img, **Resize and fill** with the new size: the sides it would fill with stretched edges are drawn by the model instead
+- **Text rendering** - the text encoder sees the pictures of the `text_render` texts only from the middle of the generation on, as Bria's pipeline does, and accented letters are drawn with Bria's training fonts, as on Forge Neo
 
 ---
 
 ## 📦 Installation
 
-1. Open Forge Neo WebUI
+1. Open Forge Neo or reForge
 2. Go to **Extensions** → **Install from URL**
 3. Paste: `https://github.com/eduardoabreu81/fibo2-forge-neo`
 4. Click **Install** and restart the WebUI

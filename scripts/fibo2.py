@@ -43,8 +43,9 @@ if REFORGE:
     from modules import scripts as _scripts
 
     class Fibo2Reforge(_scripts.Script):
-        """reForge, no UI: tells the editing recipe which generation runs (for the result's size) and puts back the
-        { } that sd-dynamic-prompts takes out of a JSON caption, after it has run and before the prompts are encoded."""
+        """reForge, no UI: tells the editing recipe which generation runs (for the result's size), sets up a masked
+        edit from img2img's inpaint mask and "Resize and fill" sides, and puts back the { } that sd-dynamic-prompts
+        takes out of a JSON caption, after it has run and before the prompts are encoded."""
 
         def title(self):
             return "FIBO 2"
@@ -55,13 +56,21 @@ if REFORGE:
         def ui(self, is_img2img):
             return []
 
+        def process(self, p, *args):
+            # every generation starts without a masked edit; img2img sets one up below, during p.init
+            reforge.start()
+
+        def before_process_init_images(self, p, pp, *args, **kwargs):
+            if reforge.is_fibo2(p):
+                reforge.prepare_init(p, pp)
+
         def process_batch(self, p, *args, **kwargs):
             reforge.set_generation(p if reforge.is_fibo2(p) else None)
             if reforge.is_fibo2(p):
                 reforge.repair_prompts(p)
 
         def postprocess(self, p, processed, *args):
-            reforge.set_generation(None)
+            reforge.finish(p)
 
 if ENABLED:
     try:
