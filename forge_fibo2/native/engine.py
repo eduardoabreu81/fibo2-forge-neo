@@ -49,6 +49,8 @@ def posterior_mean():
 
 class Fibo2Engine(ForgeDiffusionEngine):
     matched_guesses = [Fibo2]
+    # the (width, height) of the sampling pass about to run, until set_shift takes it (pass_size.py)
+    fibo2_pass_size = None
 
     def __init__(self, estimated_config, huggingface_components):
         super().__init__(estimated_config, huggingface_components)
@@ -123,43 +125,26 @@ class Fibo2Engine(ForgeDiffusionEngine):
             return ForgeDiffusionEngine.encode_first_stage(self, x).cpu()
 
     def set_shift(self, shift: float = None, width: int = None, height: int = None, *args, **kwargs):
-        # Forge calls this before every sampling pass, Hires fix too. Until 2026-12-13 it passed the pass's size; now
-        # it passes the Shift slider's value only, and the FIBO 2 script hands the size over just before the pass
-        # samples (set_size). Both ways are taken, so either Forge Neo works. The slider's value is not used: FIBO
-        # 2's shift is the reference pipeline's, from the size (shift.py).
-        self.fibo2_pass_size = None
-        if width and height:
-            self.set_size(width, height)
-        else:
-            # the last pass's size until the script says, quietly: the console names the size the pass runs at
-            self._apply_size(*getattr(self, "fibo2_last_size", (1024, 1024)), announce=False)
-        # what a newer Forge Neo writes as Shift / Hires Shift in the infotext, as its base set_shift returns it: None
-        # without use_shift, which this engine leaves off (no Shift slider), so the infotext has no Shift, as with an
-        # older Forge Neo (a RoPE scale other than 1 goes in it: scripts/fibo2.py)
-        return self.fibo2_shift if self.use_shift else None
-
-    def set_size(self, width: int, height: int):
-        """The size of the sampling pass about to run: the time shift and the RoPE scale follow it. A second call with
-        the same size in one pass changes nothing."""
-        width, height = int(width), int(height)
-        if getattr(self, "fibo2_pass_size", None) == (width, height):
-            return
-        self.fibo2_pass_size = (width, height)
-        self._apply_size(width, height, announce=True)
-
-    def _apply_size(self, width: int, height: int, announce: bool):
-        self.fibo2_last_size = (width, height)
+        # Forge calls this before every sampling pass (hires fix too); until 2026-12-13 with the pass's size, since
+        # then without it, and pass_size.py has left it here. No Shift slider: FIBO 2's shift is the reference
+        # pipeline's, from the size (shift.py)
+        handed, self.fibo2_pass_size = self.fibo2_pass_size, None
+        if not (width and height):
+            width, height = handed or (1024, 1024)
         mu = shift_of(width, height)
         self.forge_objects.unet.model.predictor.set_parameters(shift=mu)
-        self.fibo2_shift = mu
         memory_management.logger.debug(f"[FIBO 2] shift {mu:.4f} for {width}x{height}")
         # the RoPE scale follows the same size, so a Hires fix pass gets its own (rope.py); on the DiT itself, which
         # every clone of the UNet patcher shares, as the predictor's shift is
         scale = settings.rope_scale(width, height)
         self.forge_objects.unet.model.diffusion_model.rope_scale = scale
         self.fibo2_rope_scale = scale
-        if announce and scale != 1.0:
+        if scale != 1.0:
             print(f"[FIBO 2] RoPE scale {scale:.2f} for {width}x{height}")
+        # what a newer Forge Neo writes as Shift / Hires Shift in the infotext, as its base set_shift returns it: None
+        # without use_shift, which this engine leaves off (no Shift slider), so the infotext has no Shift, as with an
+        # older Forge Neo (a RoPE scale other than 1 goes in it: scripts/fibo2.py)
+        return mu if self.use_shift else None
 
     @torch.inference_mode()
     def get_prompt_lengths_on_ui(self, prompt: str) -> tuple[int, int]:

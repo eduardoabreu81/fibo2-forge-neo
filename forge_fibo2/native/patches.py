@@ -10,7 +10,7 @@ from backend import loader
 from backend.nn import krea
 from huggingface_guess import detection, model_list
 
-from . import model
+from . import model, pass_size
 from .checkpoints import check_text_encoder, check_vae, clean_transformer_state_dict
 from .detect import CAP_FEAT_DIM
 from .engine import Fibo2Engine
@@ -104,6 +104,12 @@ def _hook_references() -> None:
     dynamic_args.can_reference = classmethod(can_reference)
 
 
+def _hook_pass_size() -> None:
+    from modules import processing
+
+    pass_size.hook(processing)
+
+
 def apply() -> None:
     global _applied
     if _applied:
@@ -117,6 +123,7 @@ def apply() -> None:
     _hook_components()
     _hook_cond_concat()
     _hook_references()
+    _hook_pass_size()
     try:
         from . import settings
 
