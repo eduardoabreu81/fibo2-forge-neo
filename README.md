@@ -141,6 +141,7 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/fibo2-forge-
 - Above its 1 MP training size, FIBO 2 composes a wider scene: the larger the picture, the smaller the people and things in it. The shift this extension sets from the picture's size keeps bodies in proportion, so they do not stretch as they can in ComfyUI
 - **Settings → Extensions → FIBO 2 → [FIBO 2] RoPE scale** (0.7 to 1) squeezes the image positions as ComfyUI's ScaleROPE node does, so a large picture keeps the framing of a 1 MP one; 0.75 to 0.8 suits 2 to 4 MP, and 1 (the default) changes nothing; the slider applies only with Auto off
 - **[FIBO 2] RoPE scale: Auto** (on by default) sets the scale from each pass's size, Hires fix included, and ignores the slider: 1 up to 1 MP, then the square root of 1 MP over the picture's area, never below 0.8 (0.82 at 1.5 MP, 0.8 from about 1.56 MP up)
+- **Edit Turbo needs more steps here**: at 2048x1536, 4 steps left plastic-looking skin and a fine weave over the picture; 8 steps brought the detail back and cut the weave by about half. For the cleanest result, stay near 1 MP at 4 steps and upscale afterwards
 - Lower scales smear and merge fine detail (0.6 breaks pictures at any size), which is why the slider stops at 0.7; the console and the infotext (`FIBO 2 RoPE scale`, `FIBO 2 Hires RoPE scale`) say which scale a picture used
 
 ### 🛡️ Safe by Design
@@ -198,7 +199,7 @@ The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffu
 | Dev | Euler | Simple | 50 | 5 |
 | Edit Turbo | Euler | Simple | 4 | 1 |
 
-The **FIBO 2.0** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values in Forge's **Preset Editor** (on the **FIBO2** page of **Settings** on an older Forge Neo), and it keeps yours.
+The **FIBO 2.0** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps (8 or more for [large pictures](#-large-pictures-rope-scale)) and CFG 1 - or change the preset's values in Forge's **Preset Editor** (on the **FIBO2** page of **Settings** on an older Forge Neo), and it keeps yours.
 
 The shift follows the picture's size, as in Bria's pipeline: 1.15 at 1024x1024, more for bigger pictures, less for smaller ones - there is no Shift slider to set. FIBO 2.0 was trained at about 1 megapixel: 1024x1024, 1424x800, 800x1424... Use sides that are a multiple of 16.
 
