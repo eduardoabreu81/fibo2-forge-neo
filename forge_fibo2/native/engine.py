@@ -49,6 +49,8 @@ def posterior_mean():
 
 class Fibo2Engine(ForgeDiffusionEngine):
     matched_guesses = [Fibo2]
+    # the (width, height) of the sampling pass about to run, until set_shift takes it (pass_size.py)
+    fibo2_pass_size = None
 
     def __init__(self, estimated_config, huggingface_components):
         super().__init__(estimated_config, huggingface_components)
@@ -122,10 +124,13 @@ class Fibo2Engine(ForgeDiffusionEngine):
         with posterior_mean():
             return ForgeDiffusionEngine.encode_first_stage(self, x).cpu()
 
-    def set_shift(self, shift: float = None, width: int = 1024, height: int = 1024, *args, **kwargs):
-        # Forge calls this before every sampling pass (hires fix too) with its size; Forge's Qwen-Image 2.1 engine
-        # sets its shift from the size the same way. No Shift slider: FIBO 2's shift is the reference pipeline's,
-        # from the size (shift.py)
+    def set_shift(self, shift: float = None, width: int = None, height: int = None, *args, **kwargs):
+        # Forge calls this before every sampling pass (hires fix too); until 2026-12-13 with the pass's size, since
+        # then without it, and pass_size.py has left it here. No Shift slider: FIBO 2's shift is the reference
+        # pipeline's, from the size (shift.py)
+        handed, self.fibo2_pass_size = self.fibo2_pass_size, None
+        if not (width and height):
+            width, height = handed or (1024, 1024)
         mu = shift_of(width, height)
         self.forge_objects.unet.model.predictor.set_parameters(shift=mu)
         memory_management.logger.debug(f"[FIBO 2] shift {mu:.4f} for {width}x{height}")

@@ -1,6 +1,6 @@
-"""The engine's set_shift on both Forge Neo calling conventions: a newer Forge Neo's set_shift(shift, width, height),
-whose return value goes in the infotext as Shift / Hires Shift, and an older one's call by keyword, whose return value
-it ignores. FIBO 2 sets the shift (and the RoPE scale) from the size and leaves use_shift off, so it returns None and
+"""The engine's set_shift on every Forge Neo calling convention: set_shift(shift, width, height), whose return value
+goes in the infotext as Shift / Hires Shift, an older one's call by keyword, whose return value it ignores, and since
+2026-12-13 set_shift(shift), the size coming from pass_size.py. FIBO 2 sets the shift (and the RoPE scale) from the size and leaves use_shift off, so it returns None and
 the infotext has no Shift on either."""
 
 import importlib

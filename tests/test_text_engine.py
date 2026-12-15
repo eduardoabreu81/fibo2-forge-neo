@@ -109,3 +109,13 @@ def test_native_support_is_found():
         from forge_fibo2.native import compat
 
         assert compat.native_support() == "Native"
+
+
+def test_native_support_skips_the_extensions_own_model():
+    # Reload UI runs the script again with the extension's model already listed: that is not Forge Neo's own
+    Own = type("Fibo2", (), {"unet_config": {"image_model": "fibo2"}, "__module__": "forge_fibo2.native.model"})
+
+    with forge_stubs.installed(forge_stubs.guess([Own])):
+        from forge_fibo2.native import compat
+
+        assert compat.native_support() is None
