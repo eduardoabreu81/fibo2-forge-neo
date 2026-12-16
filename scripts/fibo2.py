@@ -83,7 +83,7 @@ if ENABLED:
 if ENABLED:
     from modules import scripts
 
-    from forge_fibo2.native import caption, masking, settings
+    from forge_fibo2.native import caption, edit_noise, masking, settings
 
     def stitched(p):
         """The pictures ImageStitch adds to p, as PIL images; none when it is off."""
@@ -155,6 +155,9 @@ if ENABLED:
                 p.extra_generation_params[key] = f"{scale:.2f}"
             else:
                 p.extra_generation_params.pop(key, None)
+            if getattr(p.sd_model, "is_fibo2", False):
+                # an edit with the seed that made its picture (edit_noise.py)
+                edit_noise.shuffle_pass(p, kwargs.get("noise"), p.sd_model.edit_key())
 
         def before_process_init_images(self, p, pp, *args, **kwargs):
             if not getattr(p.sd_model, "is_fibo2", False):

@@ -7,6 +7,7 @@ import importlib
 import types
 
 import pytest
+import torch
 
 from forge_fibo2.native import rope
 from forge_fibo2.native.shift import dynamic_shift
@@ -90,3 +91,32 @@ def test_returns_the_shift_applied_with_use_shift(engine):
     engine.use_shift = True
     assert engine.set_shift(3.0, 1424, 800) == pytest.approx(dynamic_shift(1424, 800))
     assert engine.set_shift(shift=3.0, width=1424, height=800) == applied(engine)[0]
+
+
+def test_the_key_of_an_edit_follows_the_pictures_the_dit_reads(engine, monkeypatch):
+    # edit_noise.py: the pictures as the conditioning made them, for as long as their reference latents stay
+    engine_module = importlib.import_module("forge_fibo2.native.engine")
+    monkeypatch.setattr(engine_module.memory_management, "load_model_gpu", lambda patcher: None, raising=False)
+    monkeypatch.setattr(engine_module.settings, "references_enabled", lambda: True)
+    engine.forge_objects.clip = types.SimpleNamespace(patcher=None)
+    engine.text_engine_fibo2 = lambda prompt, images=None: "conds"
+    engine.encode_reference = lambda image: image
+    engine.fibo2_output_size, engine.fibo2_fill, engine.fibo2_pictures_key = (64, 48), False, 0
+    engine.ref_latents, prompt = [], types.SimpleNamespace(is_negative_prompt=False)
+    picture = torch.rand(1, 48, 64, 3)
+
+    engine.ini_latent = None
+    engine.get_learned_conditioning(prompt)
+    assert engine.edit_key() == 0  # text to image
+    engine.ini_latent = picture
+    engine.get_learned_conditioning(prompt)
+    key = engine.edit_key()
+    assert key == engine_module.edit_noise.pictures_key([picture]) != 0
+    engine.get_learned_conditioning(types.SimpleNamespace(is_negative_prompt=True))
+    assert engine.edit_key() == key
+    engine_module.dynamic_args.ref_latents.clear()  # Forge, at a model load
+    assert engine.edit_key() == 0
+    engine.ini_latent = picture
+    engine.get_learned_conditioning(prompt)
+    engine.get_learned_conditioning(prompt)  # the next picture, from text alone
+    assert engine.edit_key() == 0

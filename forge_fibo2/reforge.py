@@ -24,6 +24,7 @@
 #   encoded twice, without and with the text pictures, and returned as two conditioning entries whose sigma ranges
 #   split at phases.TEXT_IMAGES_SIGMA, Forge Neo's threshold (phases.is_late); the text pictures are drawn with Bria's
 #   fonts (text_images.py), where ComfyUI has only Pillow's built-in one.
+# - The noise of an edit, shuffled by its pictures (native/edit_noise.py), so the seed that made a picture can edit it.
 # reForge has no hook for the last two parts of the img2img flow, so three of its functions are wrapped in memory:
 # native_pipeline.references (the recipe also encodes text alone), native_pipeline.init_latent (it hands over the init
 # picture) and comfy.text_encoders.fibo2.draw_text_image (FIBO 2's own text pictures). Each wrapper does exactly what
@@ -35,7 +36,7 @@ import types
 import numpy as np
 import torch
 
-from .native import caption, masking, phases
+from .native import caption, edit_noise, masking, phases
 from .native.vgl import restore_caption_json
 
 TAG = "[FIBO 2]"
@@ -46,7 +47,9 @@ RECIPE_MODULE = "fibo2_extension"  # a module of the extension's own under modul
 FUNCTION = "text_encode_fibo2_edit"
 WRAPPED = "_fibo2_wrapped"  # marks a reForge function this module wrapped, so a UI reload does not wrap it again
 
-_generation = {"p": None}  # the running generation, set by the script; the pass size is read from it when needed
+# the running generation, set by the script (the pass size is read from it when needed), and what its noise is shuffled
+# by: the pictures of its edit, 0 without any
+_generation = {"p": None, "edit_key": 0}
 # the masked edit of the running generation: img2img's mask (painted area and filled sides), whether the init
 # picture is still to be taken from reForge's init_latent, and the Reference images list it replaced, to put back
 _edit = {"mask": None, "capture": False, "references": None, "injected": False, "told": False}
@@ -162,6 +165,7 @@ def text_encode_fibo2_edit(clip, prompt, vae=None, image1=None, image2=None, ima
     if mask is not None and len(pictures) == 1:
         # as upstream, of one picture only, its masked region greyed out for Qwen3-VL and the VAE
         pictures = [masking.grey_out(pictures[0], mask)]
+    _generation["edit_key"] = edit_noise.pictures_key(pictures) if vae is not None else 0
     conditioning = clip.encode_from_tokens_scheduled(clip.tokenize(prompt, images=pictures))
     if vae is not None:
         with torch.inference_mode():
@@ -208,7 +212,8 @@ def text_phases(clip, prompt):
 
 
 def start() -> None:
-    """Every generation starts without a masked edit; img2img sets one up in prepare_init."""
+    """Every generation starts without a masked edit (img2img sets one up in prepare_init) and with its own noise."""
+    _generation["edit_key"] = 0
     _edit.update(mask=None, capture=False, references=None, injected=False, told=False)
 
 
@@ -382,6 +387,7 @@ def mark_verified() -> None:
 def apply() -> None:
     mark_verified()
     extras = patch_pipeline()
+    edit_noise.hook_comfy(lambda: _generation["edit_key"])
     from modules_forge import comfy_recipes, family_hints
 
     name = f"{comfy_recipes.__name__}.{RECIPE_MODULE}"

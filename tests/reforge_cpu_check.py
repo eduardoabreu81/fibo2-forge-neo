@@ -45,8 +45,27 @@ check("reforge.available()", reforge.available())
 problems = reforge.check()
 check("reforge.check() finds nothing missing", not problems, "; ".join(problems))
 check("before apply: no reference field for FIBO 2", not family_ui.takes_references(family_now()))
+import comfy.k_diffusion.sampling  # noqa: E402
+import comfy.sample  # noqa: E402
+
+from forge_fibo2.native import edit_noise  # noqa: E402
+
+LATENT = torch.zeros(1, 128, 48, 64)
+PLAIN_NOISE = comfy.sample.prepare_noise(LATENT, 42)
+PLAIN_DRAW = comfy.k_diffusion.sampling.default_noise_sampler(LATENT, seed=42)(1.0, 0.5)
 reforge.apply()
+later = comfy.sample.prepare_noise
+comfy.sample.prepare_noise = lambda *a, **k: later(*a, **k)  # another extension, before the UI reloads
 reforge.apply()
+
+
+def noise_of(key):
+    """Whether reForge's noise is the seed's own, shuffled once by key: the starting one and an ancestral sampler's."""
+    draw = comfy.k_diffusion.sampling.default_noise_sampler(LATENT, seed=42)(1.0, 0.5)
+    return torch.equal(comfy.sample.prepare_noise(LATENT, 42), edit_noise.shuffle(PLAIN_NOISE, key)) and torch.equal(draw, edit_noise.shuffle(PLAIN_DRAW, key))
+
+
+check("noise: the seed's own without an edit", noise_of(0))
 family = family_now()
 check("recipe registered once, on by default", (family_hints.HINTS[reforge.FAMILY].get("recipes") or ()).count(reforge.RECIPE) == 1 and reforge.RECIPE in family.defaults.get("recipes", {}))
 check("reForge shows its Reference images field for it", family_ui.takes_references(family))
@@ -105,6 +124,12 @@ check("edit: one picture fitted to the result's size", vae.shapes == [(1, 768, 1
 check("edit: reference latent on the conditioning", len(cond[0][1].get("reference_latents", [])) == 1)
 text = clip.decoded()
 check("edit: the edit JSON carries the instruction", '"edit_instruction"' in text and "red scarf" in text, text[:160])
+
+check("edit: its noise shuffled once by its picture, after a UI reload too", reforge._generation["edit_key"] == edit_noise.pictures_key([vae.pictures[0]]) != 0 and noise_of(reforge._generation["edit_key"]))
+reforge.text_encode_fibo2_edit(clip, "", vae=vae, image1=photo)
+check("edit: the negative prompt leaves it as it is", noise_of(edit_noise.pictures_key([vae.pictures[0]])))
+reforge.start()
+check("the next generation has the seed's own noise again", noise_of(0))
 
 vae.shapes.clear()
 reforge.text_encode_fibo2_edit(clip, "Put <image_1> in <image_2>", vae=vae, image1=photo, image2=torch.rand(1, 1000, 1000, 3))
@@ -192,7 +217,9 @@ original = pixels[0].movedim(0, -1)
 check("masked edit: the rest of the picture is unchanged", edited is not None and torch.equal(edited[0][~region], original[~region]))
 check("masked edit: the edit JSON carries the instruction", '"edit_instruction"' in clip.decoded() and "red wool coat" in clip.decoded())
 check("masked edit: reference latent on the conditioning", cond is not None and len(cond[0][1].get("reference_latents", [])) == 1)
+check("masked edit: its noise shuffled by the greyed picture", noise_of(edit_noise.pictures_key([edited])) and reforge._generation["edit_key"] != 0)
 reforge.finish(p)
+check("masked edit: the noise as it was afterwards", noise_of(0))
 check("masked edit: the request's Reference images are put back afterwards", p.reference_images is None and reforge._edit["mask"] is None)
 
 # with a Reference image as well: the init picture first, both pictures, nothing greyed (upstream greys one picture only)
@@ -208,6 +235,7 @@ check("... and the Reference images list is the request's again", p.reference_im
 # no mask, same proportions: img2img stays plain image-to-image, nothing is added
 p, vae = img2img_p(family, init, 1024, 768)
 clip, cond = run_img2img(p, family, {"crop_region": None, "image_mask": None}, pixels, "a red coat")
+check("no mask: plain image-to-image keeps the seed's own noise", noise_of(0))
 check("no mask: img2img stays plain (no picture added, no greying)", p.reference_images is None and clip.images_in() == 0 and not vae.shapes)
 reforge.finish(p)
 
@@ -231,6 +259,7 @@ left, top, right, bottom = caption.fill_box((768, 1024), (1424, 800))
 inner = (left + masking.OVERLAP, right - masking.OVERLAP)
 out = vae.pictures[0][0] if vae.pictures else None
 padded = caption.pad(portrait, 1424, 800)[0]
+check("shape: its noise shuffled by the fitted picture", noise_of(edit_noise.pictures_key([vae.pictures[0]])))
 check("shape: the result's size", vae.shapes == [(1, 800, 1424, 3)], str(vae.shapes))
 check("shape: the picture fitted inside, between the sides", (left, right) == (412, 1012))
 check("shape: the sides and the overlap are grey", out is not None and bool((out[:, :inner[0]] == GREY).all() and (out[:, inner[1]:] == GREY).all()))

@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.6.1-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.6.2-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -39,6 +39,11 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 ---
 
 ## 🆕 What's New
+
+### v0.6.2 - Edits With Any Seed
+
+- **Edits with the seed that made the picture come out right** - editing a picture with the seed and size that made it gave a harsher picture, and left an edit of the whole scene half done: asked for night, the sky went dark and the city below stayed in daylight. Any seed works now, on Forge Neo and on reForge. Edits with the same seed and settings as before come out different; text-to-image pictures stay the same, pixel for pixel
+- **Day to night works** - the README used to say that Edit Turbo barely changes the light of a whole scene. The test behind that line had made the picture and the edit with the same seed
 
 ### v0.6.1 - Right Shift At Every Size On Current Forge Neo
 
@@ -97,7 +102,12 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/fibo2-forge-
 <p align="center"><img src=".github/images/references.jpg" alt="A sleeping fox in the snow and a bakery front, and the fox from the first picture asleep on the bakery's sidewalk, made from both" width="720"></p>
 
 - Put the picture in img2img, write what to change (`Add a red knitted scarf around the neck of the fox`) and set **Denoising strength** to 1 - everything you did not ask to change stays as it was
-- Adding, removing and swapping things works best; changing the light of the whole scene (day to night) barely changes it
+- Adding, removing and swapping things works best. Changing the light of the whole scene works too: in our day to night tests the sky, the city below and its windows all changed
+- **Any seed works**, also the one that made the picture. With the same seed and size, an edit used to start from the very noise its picture grew from and came out harsh or half done. The extension now shuffles the noise of every edit; the same seed and picture still give the same edit
+
+<p align="center"><img src=".github/images/edit-any-seed.jpg" alt="A fox courier flying over a fantasy city by day; the edit to night before, with a night sky over a city still in daylight; and the same edit now, the whole city dark with lit windows" width="900"></p>
+<p align="center"><sub>"Change the day to night: a dark starry sky with a full moon, and the windows of the city lit...", with the seed that made the picture: the picture, the edit before version 0.6.2, and the edit now</sub></p>
+
 - Or in txt2img: add the picture through ImageStitch; with a single picture the result comes out at about 1 megapixel in its proportions, as Wan2GP does (the console says which size it used). If the size sliders have other proportions, such as 16:9 for a portrait, the result keeps the sliders' size and the model fills in the sides - see [Changing the Shape](#-changing-the-shape). Turn both off under **Settings → Extensions → FIBO 2 → [FIBO 2] Reference Sets the Size** to keep the sliders' size with the picture cropped to it
 - More pictures through ImageStitch: the img2img picture is `<image_1>`, the ones you add are `<image_2>`, `<image_3>`... - for example `Put the sleeping fox from <image_1> on the sidewalk in front of the bakery in <image_2>`
 - Each extra picture is used at about 1 megapixel, as upstream does, so it costs time: on an RTX 2070 (8 GB) an edit with two pictures took about 10 minutes, against 40 seconds with one

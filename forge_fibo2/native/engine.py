@@ -17,7 +17,7 @@ from backend.patcher.clip import CLIP
 from backend.patcher.unet import UnetPatcher
 from backend.patcher.vae import VAE
 
-from . import caption, lora, masking, memory, settings
+from . import caption, edit_noise, lora, masking, memory, settings
 from .model import TEXT_ENCODER, Fibo2
 from .shift import dynamic_shift as shift_of
 from .text_engine import Fibo2TextEngine
@@ -85,6 +85,8 @@ class Fibo2Engine(ForgeDiffusionEngine):
         # a single image to edit is cropped to it, as upstream does, or with fibo2_fill fitted inside it on grey
         self.fibo2_output_size = None
         self.fibo2_fill = False
+        # what the edit's noise is shuffled by (edit_noise.py): its pictures, as the conditioning below last made them
+        self.fibo2_pictures_key = 0
         # Forge's LoRA extension is imported by now, whatever the extensions' load order was
         lora.ensure_installed()
 
@@ -104,6 +106,7 @@ class Fibo2Engine(ForgeDiffusionEngine):
                 self.ini_latent = None
         if not images:
             dynamic_args.ref_latents.clear()
+            self.fibo2_pictures_key = 0
             return self.text_engine_fibo2(prompt)
 
         images = caption.edit_images(images, *(self.fibo2_output_size or (None, None)), fill=self.fibo2_fill)
@@ -113,7 +116,13 @@ class Fibo2Engine(ForgeDiffusionEngine):
             images = [masking.grey_out(images[0], mask)]
         conds = self.text_engine_fibo2(prompt, images=images)
         dynamic_args.ref_latents = [self.encode_reference(image) for image in images]
+        self.fibo2_pictures_key = edit_noise.pictures_key(images)
         return conds
+
+    def edit_key(self) -> int:
+        """The key of the edit about to be sampled, 0 for anything else. Forge may reuse a cached conditioning, whose
+        pictures are still the reference latents the DiT reads; it empties those at a model load."""
+        return self.fibo2_pictures_key if dynamic_args.ref_latents else 0
 
     @torch.inference_mode()
     def encode_reference(self, image: torch.Tensor) -> torch.Tensor:
