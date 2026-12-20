@@ -56,7 +56,6 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 - **Masked edits on reForge** - in img2img Inpaint, paint the area, write the change and set Denoising strength to 1: the img2img picture is the one edited, with the painted area greyed out for the model, as on Forge Neo
 - **New shapes on reForge** - in txt2img, a reference picture with other proportions than the size sliders is fitted inside and the model draws the sides; in img2img, **Resize and fill** gets its sides redrawn instead of stretched
 - **Text pictures from the middle of the generation, on reForge** - as on Forge Neo, drawn with Bria's fonts, so accented words such as CAFÉ COM LEITE come out right
-- **No "not verified" notice on reForge** - reForge lists the extension among its verified third-party scripts, so the "is not verified with third-party scripts" notice it writes on every generation of other families no longer names it
 - **Forge Neo unchanged** - the same pictures as v0.5.0, pixel for pixel
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki/Changelog) on the wiki.

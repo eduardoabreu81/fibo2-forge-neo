@@ -40,7 +40,6 @@ from .native import caption, edit_noise, masking, phases
 from .native.vgl import restore_caption_json
 
 TAG = "[FIBO 2]"
-SCRIPT_TITLE = "FIBO 2"  # the title of the extension's script, as reForge lists it
 FAMILY = "Fibo2"
 RECIPE = "fibo2_edit"
 RECIPE_MODULE = "fibo2_extension"  # a module of the extension's own under modules_forge.comfy_recipes
@@ -370,22 +369,7 @@ def patch_pipeline() -> bool:
 # --- setup ----------------------------------------------------------------------------------------------------------
 
 
-def mark_verified() -> None:
-    """Puts the extension's script in reForge's list of verified third-party scripts, for every family: it acts on
-    FIBO 2 only and does nothing on the others, so reForge's "not verified with third-party scripts" notice, written
-    on every generation of a family reForge has not verified, need not name it."""
-    try:
-        from modules_forge import feature_gate
-    except Exception:
-        return
-    entries = tuple(getattr(feature_gate, "VERIFIED_THIRD_PARTY", None) or ())
-    pattern = SCRIPT_TITLE.lower()
-    if all(entry[0] != pattern for entry in entries):
-        feature_gate.VERIFIED_THIRD_PARTY = entries + ((pattern, "*"),)
-
-
 def apply() -> None:
-    mark_verified()
     extras = patch_pipeline()
     edit_noise.hook_comfy(lambda: _generation["edit_key"])
     from modules_forge import comfy_recipes, family_hints
