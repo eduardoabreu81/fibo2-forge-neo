@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.6.2-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.6.3-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -40,23 +40,9 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 
 ## 🆕 What's New
 
-### v0.6.2 - Edits With Any Seed
+### v0.6.3 - Off reForge's Verified List
 
-- **Edits with the seed that made the picture come out right** - editing a picture with the seed and size that made it gave a harsher picture, and left an edit of the whole scene half done: asked for night, the sky went dark and the city below stayed in daylight. Any seed works now, on Forge Neo and on reForge. Edits with the same seed and settings as before come out different; text-to-image pictures stay the same, pixel for pixel
-- **Day to night works** - the README used to say that Edit Turbo barely changes the light of a whole scene. The test behind that line had made the picture and the edit with the same seed
-
-### v0.6.1 - Right Shift At Every Size On Current Forge Neo
-
-- **Every picture size gets its own settings again** - since its December 13 update, Forge Neo no longer tells the extension how large the picture is, so every size was generated with the shift and RoPE scale of 1024x1024, Hires fix included. Fixed, also for the extra passes that Visage's refine and ADetailer run; older Forge Neo versions keep working ([#7](https://github.com/eduardoabreu81/fibo2-forge-neo/pull/7), thanks to [@aoleg](https://github.com/aoleg))
-- **Reload UI keeps FIBO 2 on** - after Reload UI the extension took its own model for Forge Neo's native support and turned itself off ([#7](https://github.com/eduardoabreu81/fibo2-forge-neo/pull/7), thanks to [@aoleg](https://github.com/aoleg))
-- **Edit Turbo in large pictures** - the README now recommends 8 steps or more above 1 MP: in a 2048x1536 test, 4 steps left plastic-looking skin and a fine weave over the picture
-
-### v0.6.0 - Masked Edits And New Shapes On reForge
-
-- **Masked edits on reForge** - in img2img Inpaint, paint the area, write the change and set Denoising strength to 1: the img2img picture is the one edited, with the painted area greyed out for the model, as on Forge Neo
-- **New shapes on reForge** - in txt2img, a reference picture with other proportions than the size sliders is fitted inside and the model draws the sides; in img2img, **Resize and fill** gets its sides redrawn instead of stretched
-- **Text pictures from the middle of the generation, on reForge** - as on Forge Neo, drawn with Bria's fonts, so accented words such as CAFÉ COM LEITE come out right
-- **Forge Neo unchanged** - the same pictures as v0.5.0, pixel for pixel
+- **Off reForge's list of verified scripts** - the extension no longer adds itself to it, so reForge decides which scripts it has verified. reForge's notice about scripts not verified with a model family may name this extension again
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki/Changelog) on the wiki.
 
